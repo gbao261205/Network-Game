@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trạm Mạng</title>
+<meta name="claude:search" content="Tám game học mạng máy tính bằng tiếng Việt: sửa sự cố kiểu Junos, đua chia subnet, làm router, hải quan gói tin, hẹn hò OSPF, tòa án mạng, hành trình gói tin và ca đêm ở NOC. Network learning games, subnetting quiz, routing table and longest prefix match practice, troubleshooting lab with illustrated devices.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trạm Mạng">
+<meta name="theme-color" content="#ffc72c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="fonts.css">
+<style>
+/* Màu lấy từ vỏ cáp quang: vàng OS2, xanh ngọc OM3, tím hồng OM4, cam OM1 */
+:root{color-scheme:light;--ink:#1b2250;--yellow:#ffc72c;--aqua:#3fcbc4;--erika:#a8306f;--orange:#ff8a4a;--paper:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg,var(--yellow));color:var(--ink);font:500 16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+#app{max-width:480px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg{display:block}
+.btn{min-height:50px;padding:8px 16px;border:2.500px solid var(--ink);border-radius:12px;background:#fff;font-weight:700;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.main{background:var(--yellow)}.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.top h2{flex:1;font-size:23px}
+.back{width:44px;height:44px;border:2.500px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;padding:0;flex:none}
+.card{background:#fff;color:var(--ink);border:2.500px solid var(--ink);border-radius:14px;padding:14px}
+pre,.mono{font:500 12.500px/1.55 'JetBrains Mono',ui-monospace,monospace}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{50%{transform:scale(1.050)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .14s 2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* màn hình chính: tủ rack */
+.hero h1{font-size:46px;margin-top:4px}.hero p{margin:0 0 12px}
+.rack{background:var(--ink);border-radius:14px 14px 8px 8px;padding:11px 20px;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rack::before,.rack::after{content:"";position:absolute;top:12px;bottom:12px;width:7px;background:radial-gradient(circle,#ffc72c 2.300px,transparent 2.700px) center/7px 18px}
+.rack::before{left:6px}.rack::after{right:6px}
+.unit{border:0;border-radius:6px;padding:9px 10px 10px;text-align:left;display:flex;flex-direction:column}
+.unit svg{width:100%;height:82px}.unit h3{font-size:20px;margin-top:5px}.unit span{font-size:13px;line-height:1.35;margin:2px 0 5px}.unit b{font-size:13px;margin-top:auto}.unit:active{transform:scale(.98)}
+.feet{display:flex;justify-content:space-between;padding:0 26px}.feet i{width:34px;height:10px;background:var(--ink);border-radius:0 0 6px 6px}
+.off{font-size:14px;text-align:center;margin-top:12px;min-height:21px}
+/* danh sách màn */
+.list{display:grid;gap:9px}.lv{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;min-height:62px;border:2.500px solid var(--ink);border-radius:12px;background:#fff}
+.lv>i{font:700 24px 'Baloo 2';text-align:center}.lv b,.lv small{display:block;line-height:1.3}.lv small{font-size:14px}.lv:disabled{background:#ffffffb0;opacity:.7}.stars{display:flex}
+/* sửa mạng */
+.topo{background:#fff;border:2.500px solid var(--ink);border-radius:14px;margin:10px 0;overflow:hidden;background-image:linear-gradient(#1b225012 1px,transparent 1px),linear-gradient(90deg,#1b225012 1px,transparent 1px);background-size:22px 22px}
+.topo svg{width:100%}.topo text{font-family:'Be Vietnam Pro';font-weight:700;fill:var(--ink);text-anchor:middle}.node{cursor:pointer}.node:focus{outline:none}
+.node .ring{fill:none;stroke:none}.node.on .ring{fill:#ffc72c;stroke:var(--ink);stroke-width:2}
+.term{background:var(--ink);color:#e7ecff;border-radius:14px;padding:12px;flex:1;min-height:170px;margin-bottom:14px}
+.term pre{margin:10px 0 0;overflow-x:auto;color:#a9ffd0}.cmds{display:flex;flex-wrap:wrap;gap:7px}
+.cmds button{min-height:44px;border:1.500px solid #8794d6;background:none;border-radius:9px;color:#fff;padding:6px 10px;text-align:left}.cmds .on{background:#fff;color:var(--ink)}
+.sheet{position:fixed;inset:0;background:#1b2250b0;display:grid;align-items:end;justify-items:center;z-index:5}
+.sheet>div{width:100%;max-width:480px;max-height:88dvh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:11px;color:var(--ink)}
+.sheet h2{font-size:27px}.opt{min-height:50px;padding:11px 12px;text-align:left;border:2.500px solid var(--ink);border-radius:12px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.opt.no{background:#ffd9d2;opacity:.8}.tip{background:var(--yellow);border-radius:12px;padding:11px 13px}
+/* đua subnet */
+.bar{height:16px;border:2.500px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:var(--erika)}
+.stat{display:flex;justify-content:space-between;font-weight:700;margin:8px 0}
+.road{border:2.500px solid var(--ink);border-radius:14px;overflow:hidden;margin-bottom:14px}.road svg{width:100%}
+.run .wheel{animation:spin .35s linear infinite}.far{transition:transform 1s cubic-bezier(.2,.7,.3,1)}.van{transition:transform .9s cubic-bezier(.3,1.300,.5,1)}
+.q{text-align:center;margin-bottom:14px}.q h3{font-size:31px;overflow-wrap:anywhere}.q p{font-size:16px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ans .btn{min-height:66px;padding:8px 4px;font-size:16.500px}.ans .yes{background:#8ff0b8}.ans .no{background:#ffb4a6}
+/* làm router */
+.scene svg{width:100%}.scene text{font-family:'Be Vietnam Pro';font-weight:700;text-anchor:middle}
+table{width:100%;border-collapse:collapse;background:#fff;color:var(--ink);border-radius:12px;overflow:hidden;margin:8px 0 14px}
+th{font-size:13px;text-align:left;padding:7px 8px;background:var(--ink);color:#fff}td{padding:7px 8px;border-top:1px solid #1b225026;font:500 13px 'JetBrains Mono',monospace}tr.hit td{background:var(--yellow)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);margin-right:5px;vertical-align:-1px}
+.ports{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.ports .btn{padding:8px 2px;font-size:14px;min-height:60px;line-height:1.25}.drop{width:100%;margin-top:13px}
+/* game mới */
+.pass div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #1b225040}.pass div:last-child{border:0}.pass{padding:8px 14px}.pass span{font-size:14px}.pass b{font-size:15px;font-weight:700}
+.rules{margin:10px 0 12px;padding-left:22px;font-size:14px;line-height:1.45}.rules li{margin-bottom:4px}.rules .new{font-weight:700}
+.dock{position:sticky;bottom:0;margin:auto -16px calc(-16px - env(safe-area-inset-bottom));padding:10px 16px calc(18px + env(safe-area-inset-bottom));background:var(--bg)}
+.date tr{cursor:pointer}.date td{padding:11px 8px;overflow-wrap:anywhere}.date td:first-child{font:700 13.500px/1.3 'Be Vietnam Pro'}.date tbody tr:active td{background:#ffe3ec}
+.sus{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.sus button{border:2.500px solid var(--ink);border-radius:12px;background:#fff;padding:7px 4px;display:grid;justify-items:center;align-content:start;gap:3px;font-size:13px;line-height:1.25}.sus .on{background:var(--yellow)}
+.ev{background:var(--ink);color:#a9ffd0;border-radius:10px;padding:11px;margin:10px 0 0;overflow-x:auto}.at{font-size:23px}
+@keyframes blink{0%,92%,100%{opacity:1}95%{opacity:0}}.blink{animation:blink 3.500s infinite}.pop{animation:pop .3s}
+</style></head><body><div id="app"></div>
+<script src="art.js"></script><script src="levels.js"></script><script src="stories.js"></script><script src="nights.js"></script>
+<script>
+const app=document.getElementById('app'),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let save={stars:{},race:0,route:0};try{Object.assign(save,JSON.parse(localStorage.getItem('trammang')||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem('trammang',JSON.stringify(save))}catch(e){}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let run=0,offline=false; // run: đổi màn hình thì mọi đồng hồ cũ tự dừng
+const BACK='<svg viewBox="0 0 24 24" width="22"><path d="M15 4l-8 8 8 8" fill="none" stroke="#1b2250" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function screen(bg,html,white){run++;document.querySelectorAll('.sheet').forEach(e=>e.remove());document.body.style.setProperty('--bg',bg);document.body.style.color=white?'#fff':'';app.innerHTML=html;scrollTo(0,0);const b=app.querySelector('.back');if(b)b.onclick=home;return run}
+const head=(t,x='')=>`<div class="top"><button class="back" aria-label="Quay lại">${BACK}</button><h2>${t}</h2>${x}</div>`;
+function sheet(html){document.querySelectorAll('.sheet').forEach(e=>e.remove());const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div role="dialog">${html}</div>`;document.body.append(s);return s}
+
+function home(){const st=k=>sumStars(k),two=n=>n?n+' trên 3 sao':'Chưa chơi';
+ const G=[['Thợ sửa mạng','Đọc lệnh show, tìm lỗi','#3fcbc4',st('stars')+' trên '+LEVELS.length*3+' sao',`<path d="M34 44C20 8 108 4 104 50" fill="none" stroke="#1b2250" stroke-width="7"/><path d="M34 44C20 8 108 4 104 50" fill="none" stroke="#ffc72c" stroke-width="3.400"/><g transform="translate(2 20) scale(.86)">${ART.firewall()}</g><g transform="translate(74 28) scale(.74)">${ART.server()}</g>`,fixList],
+ ['Đua subnet','Chia mạng thật nhanh','#ff8a4a',save.race?'Kỷ lục '+save.race:'Chưa chơi',`<path d="M4 78h132" stroke="#1b2250" stroke-width="3"/><path d="M6 36h15M2 49h14M8 62h9" stroke="#fff" stroke-width="4" stroke-linecap="round"/><g transform="translate(26 17) scale(1.100)">${VAN}</g>`,raceStart],
+ ['Bạn là router','Đẩy gói ra đúng cổng','#a8306f',save.route?'Kỷ lục '+save.route+' gói':'Chưa chơi',`<g transform="translate(22 14) scale(.98)">${ART.router()}</g><g transform="translate(34 18) rotate(-12) scale(.9)">${PACKET()}</g><g transform="translate(116 16) rotate(10) scale(.8)">${PACKET('#3fcbc4')}</g>`,routeStart,1],
+ ['Hải quan gói tin','Soi giấy tờ, bắt kẻ giả','#a5d45c',st('cus')+' trên 18 sao',`<g transform="translate(46 44) scale(.7)">${HOMEGUEST}</g><path d="M96 86V40" stroke="#1b2250" stroke-width="8"/><g transform="rotate(-24 96 44)"><rect x="92" y="38" width="44" height="9" rx="4" fill="#fff" stroke="#1b2250" stroke-width="2.300"/><path d="M104 38v9M122 38v9" stroke="#d42a12" stroke-width="7"/></g>`,customs],
+ ['Hẹn hò OSPF','Mai mối cho router','#ff9fbd',save.date?'Kỷ lục '+save.date+' cặp':'Chưa chơi',`<g transform="translate(38 54) scale(.68)">${face('#bfe3ff',1)}</g><g transform="translate(106 54) scale(.68)">${face('#ffd9a8',1)}</g><g transform="translate(71 20)">${LOVE('#ff4d7d')}</g>`,dateStart],
+ ['Tòa án mạng','Tìm thiết bị nói dối','#e3a565',st('court')+' trên 18 sao',`<ellipse cx="50" cy="76" rx="32" ry="7" fill="#8a4a2b" stroke="#1b2250" stroke-width="2.500"/><path d="M62 46l58 32" stroke="#1b2250" stroke-width="13" stroke-linecap="round"/><path d="M62 46l58 32" stroke="#d98b4a" stroke-width="7.500" stroke-linecap="round"/><g transform="rotate(29 54 42)"><rect x="34" y="16" width="38" height="50" rx="5" fill="#ffc72c" stroke="#1b2250" stroke-width="2.800"/><path d="M34 27h38M34 55h38" stroke="#1b2250" stroke-width="2.500"/></g>`,court],
+ ['Bạn là gói tin','Tìm đường trước khi tan','#6db4ff',two(save.pkt),`<path d="M4 74C40 74 30 60 62 62s40 18 74 6" fill="none" stroke="#1b2250" stroke-width="8"/><path d="M4 74C40 74 30 60 62 62s40 18 74 6" fill="none" stroke="#ffc72c" stroke-width="4"/><g transform="translate(66 34) rotate(-8) scale(2)">${PACKET()}</g><path d="M10 26h14M4 38h16M12 50h8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,()=>PKT.intro()],
+ ['3 giờ sáng ở NOC','Năm đêm trực kỳ lạ','#3a4394',st('nights')+' trên 15 sao',`<circle cx="118" cy="18" r="11" fill="#fff3c4"/><rect x="18" y="12" width="76" height="54" rx="5" fill="#0c1030" stroke="#c5cdfa" stroke-width="3"/><path d="M56 66v12M38 80h36" stroke="#c5cdfa" stroke-width="4" stroke-linecap="round"/><g class="blink"><circle cx="44" cy="36" r="5.500" fill="#ff3b2f"/><circle cx="68" cy="36" r="5.500" fill="#ff3b2f"/></g><path d="M40 52q16 8 32 0" fill="none" stroke="#ff3b2f" stroke-width="2.500"/>`,()=>NOC.intro(),1]];
+ screen('var(--yellow)',`<div class="hero"><h1>Trạm Mạng</h1><p>Tám trò chơi để học mạng.</p></div><div class="rack">${G.map((g,i)=>`<button class="unit" id="g${i+1}" style="background:${g[2]}${g[6]?';color:#fff':''}"><svg viewBox="0 0 140 88">${g[4]}</svg><h3>${g[0]}</h3><span>${g[1]}</span><b>${g[3]}</b></button>`).join('')}</div><div class="feet"><i></i><i></i></div><p class="off">${offline?'Đã lưu vào máy, chơi được khi không có mạng':''}</p>`);
+ G.forEach((g,i)=>$('#g'+(i+1)).onclick=g[5])}
+
+/* ---------- Thợ sửa mạng ---------- */
+function fixList(){screen('var(--aqua)',head('Thợ sửa mạng')+`<div class="list">${LEVELS.map((l,i)=>{const s=save.stars[i]||0;return `<button class="lv" data-i="${i}" ${i&&!save.stars[i-1]&&!s?'disabled':''}><i>${i+1}</i><div><b>${l.t}</b><small>${l.topic}</small></div><div class="stars">${[1,2,3].map(k=>STAR(k<=s)).join('')}</div></button>`}).join('')}</div>`);
+ app.querySelectorAll('.lv').forEach(b=>b.onclick=()=>fixPlay(+b.dataset.i))}
+
+function topoSVG(L){const N=L.nodes;
+ const cab=L.links.map(([a,b,pa,pb,two])=>{const[,x1,y1]=N[a],[,x2,y2]=N[b],off=two?[-4,4]:[0];
+  return off.map(o=>`<path d="M${x1} ${y1+o}L${x2} ${y2+o}" stroke="#1b2250" stroke-width="7"/><path d="M${x1} ${y1+o}L${x2} ${y2+o}" stroke="#ffc72c" stroke-width="3.400"/>`).join('')}).join('');
+ const lab=L.links.map(([a,b,pa,pb])=>{const[,x1,y1]=N[a],[,x2,y2]=N[b];const t=(p,f)=>{if(!p)return'';const x=x1+(x2-x1)*f,y=y1+(y2-y1)*f,w=p.length*5.700+8;return `<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="5" fill="#fff" stroke="#1b2250" stroke-width="1.200"/><text y="3.800" font-size="10">${p}</text></g>`};return pa&&pb?t(pa,.4)+t(pb,.62):t(pa||pb,.5)}).join('');
+ const nd=Object.entries(N).map(([k,[ty,x,y,s]])=>`<g class="node" data-n="${k}" tabindex="0" role="button" aria-label="${k}"><rect class="ring" x="${x-40}" y="${y-36}" width="80" height="78" rx="12"/><rect x="${x-46}" y="${y-38}" width="92" height="88" fill="transparent"/><g transform="translate(${x-36} ${y-33}) scale(.72)">${ART[ty]()}</g><text x="${x}" y="${y+35}" font-size="13">${k}</text></g><text x="${x}" y="${y<100?y-41:y+53}" font-size="11">${s}</text>`).join('');
+ return `<svg viewBox="0 0 360 222">${cab}${nd}${lab}<g id="pk" visibility="hidden"></g></svg>`}
+
+function walk(L,path,good,id,done){const g=document.getElementById('pk');if(!g)return;g.innerHTML=PACKET('#ffc72c',1);g.setAttribute('visibility','visible');
+ const P=path.map(k=>[L.nodes[k][1],L.nodes[k][2]-4]);let i=0,t0=null;const D=calm?1:520;
+ const end=()=>{if(!good)g.innerHTML=PACKET('#ff9d8c',0)+'<path d="M-24 -22l10 10M-14 -22l-10 10" stroke="#d42a12" stroke-width="5" stroke-linecap="round"/>';setTimeout(()=>{if(run===id){g.setAttribute('visibility','hidden');done&&done()}},good?350:1300)};
+ g.setAttribute('transform',`translate(${P[0]})`);if(P.length<2)return end();
+ const f=t=>{if(run!==id)return;t0??=t;const k=Math.min(1,(t-t0)/D),a=P[i],b=P[i+1];g.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*k} ${a[1]+(b[1]-a[1])*k})`);if(k===1){i++;t0=t}if(i<P.length-1)requestAnimationFrame(f);else end()};requestAnimationFrame(f)}
+
+function fixPlay(i){const L=LEVELS[i];let miss=0,looked=false,tried=new Set();
+ const opts=shuf([[L.fix[0],null],...L.fix.slice(1)]);
+ const id=screen('var(--aqua)',head(`${i+1}. ${L.t}`)+`<p>${L.s}</p><div class="topo">${topoSVG(L)}</div>
+ <div class="term" id="term"><p>Chạm vào một thiết bị để kiểm tra.</p></div><div class="row"><button class="btn" id="ping">Thử gửi gói</button><button class="btn main" id="fix">Chọn cách sửa</button></div>`);
+ app.querySelector('.back').onclick=fixList;
+ const open=k=>{app.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.dataset.n===k));const c=L.cli[k];
+  if(!c){term.innerHTML=`<p>${k}: không có gì bất thường.</p>`;return}
+  term.innerHTML=`<div class="cmds">${c.map((x,j)=>`<button class="mono" data-j="${j}">${esc(x[0])}</button>`).join('')}</div><pre></pre>`;
+  const sh=j=>{looked=true;term.querySelectorAll('button').forEach((b,q)=>b.classList.toggle('on',q===j));term.querySelector('pre').textContent=c[j][1]};
+  term.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>sh(j));sh(0)};
+ app.querySelectorAll('.node').forEach(n=>{n.onclick=()=>open(n.dataset.n);n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(n.dataset.n)}}});
+ ping.onclick=()=>{ping.disabled=true;walk(L,L.bad,false,id,()=>ping.disabled=false)};
+ fix.onclick=()=>{const s=sheet(`<h2>Bạn sẽ làm gì?</h2><p id="msg">${looked?'Chọn một cách. Chọn sai sẽ mất sao.':'Bạn chưa xem lệnh nào, nên kiểm tra thiết bị trước.'}</p>${opts.map((o,j)=>`<button class="opt mono ${tried.has(j)?'no':''}" ${tried.has(j)?'disabled':''} data-j="${j}">${esc(o[0])}</button>`).join('')}<button class="btn" id="cls">Xem lại thiết bị</button>`);
+  s.querySelector('#cls').onclick=()=>s.remove();
+  s.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(opts[j][1]){miss++;tried.add(j);b.classList.add('no','shake');b.disabled=true;s.querySelector('#msg').innerHTML='<b>Chưa đúng.</b> '+esc(opts[j][1])}
+   else{s.remove();ping.disabled=fix.disabled=true;walk(L,L.ok,true,id,()=>win())}})};
+ function win(){const st=Math.max(1,3-miss);save.stars[i]=Math.max(save.stars[i]||0,st);store();
+  const s=sheet(`<div class="stars">${[1,2,3].map(k=>STAR(k<=st).replace(/20"/g,'40"')).join('')}</div><h2>Mạng đã thông</h2><p>${esc(L.why)}</p><p class="tip"><b>Ghi nhớ:</b> ${esc(L.tip)}</p><div class="row"><button class="btn" id="a">Danh sách</button>${LEVELS[i+1]?'<button class="btn main" id="b">Sự cố tiếp theo</button>':''}</div>`);
+  s.querySelector('#a').onclick=fixList;const b=s.querySelector('#b');if(b)b.onclick=()=>fixPlay(i+1)}}
+
+/* ---------- Đua subnet ---------- */
+const ip=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.'),mask=p=>p?(-1<<(32-p))>>>0:0;
+const fmt=n=>n.toLocaleString('vi-VN');
+function makeQ(lv){const hard=lv>=5,p=hard&&R(2)?17+R(7):25+R(6);
+ const a=(pick([[10,R(256)],[172,16+R(16)],[192,168]]).reduce((s,o)=>s*256+o,0)*65536+R(256)*256+1+R(254))>>>0;
+ const m=mask(p),net=(a&m)>>>0,size=2**(32-p),bc=net+size-1,oc=Math.ceil(p/8)-1,mo=(m>>>(24-oc*8))&255,step=256-mo,no=(net>>>(24-oc*8))&255;
+ const how=`/${p} có octet thứ ${oc+1} của mask là ${mo}, bước nhảy 256 − ${mo} = ${step}. Mạng chứa ${ip(a)} là ${ip(net)}, broadcast ${ip(bc)}.`;
+ const uniq=(ok,c)=>[ok,...shuf([...new Set(c)].filter(x=>x!==ok)).slice(0,3)];
+ const T=lv<2?['net','bc','hosts']:['net','bc','hosts','mask','need','in'],t=pick(T);let q,big,o,why=how;
+ if(t==='net'){q='Địa chỉ mạng là gì?';big=`${ip(a)}/${p}`;o=uniq(ip(net),[ip(net+size),ip(net-size),ip(net+1),ip(bc),ip(net+size/2)])}
+ if(t==='bc'){q='Địa chỉ broadcast là gì?';big=`${ip(a)}/${p}`;o=uniq(ip(bc),[ip(bc+size),ip(bc-1),ip(bc+1),ip(net),ip(bc-size)])}
+ if(t==='hosts'){const h=32-p;q='Có bao nhiêu host dùng được?';big='/'+p;o=uniq(fmt(size-2),[fmt(size),fmt(size-1),fmt(size*2-2),fmt(size/2-2),fmt(size*4-2)].filter(x=>x!=='0'));why=`/${p} còn ${h} bit host: 2^${h} = ${fmt(size)} địa chỉ, trừ địa chỉ mạng và broadcast còn ${fmt(size-2)}.`}
+ if(t==='mask'){q='Viết ra subnet mask';big='/'+p;o=uniq(ip(m),[p-1,p+1,p+2,p-2].filter(x=>x>8&&x<32).map(x=>ip(mask(x))));why=`/${p} nghĩa là ${p} bit 1: ${oc} octet đầy 255, octet thứ ${oc+1} có ${p-oc*8} bit 1, bằng ${mo}.`}
+ if(t==='need'){const lo=2**(31-p)-2,n=lo+1+R(size-2-lo);q='Mạng nhỏ nhất đủ chỗ?';big=`${fmt(n)} host`;o=uniq('/'+p,['/'+(p-1),'/'+(p+1),'/'+(p-2),'/'+(p+2)]);why=`/${p} chứa ${fmt(size-2)} host, đủ cho ${fmt(n)}. Nhỏ hơn một nấc, /${p+1} chỉ có ${fmt(Math.max(0,size/2-2))}.`}
+ if(t==='in'){let b;do b=net+1+R(size-2);while(b===a);q='IP nào cùng mạng với';big=`${ip(a)}/${p}?`;o=uniq(ip(b),[ip(net+size+1+R(size-2)),ip(net-size+1+R(size-2)),ip(net+2*size+1+R(size-2)),ip(net-2*size+1+R(size-2))])}
+ return{t,q,big,ok:o[0],o:shuf(o),why,a,p}}
+
+const ROAD=()=>`<svg viewBox="0 0 360 150"><rect width="360" height="150" fill="#bdeaf5"/><circle cx="306" cy="34" r="17" fill="#ffc72c" stroke="#1b2250" stroke-width="2.500"/>
+ <g class="far" id="far">${rep(30,i=>{const x=i*92,h=[46,68,38,58][i%4],c=['#fff','#3fcbc4','#ff8a4a','#e6e2ff'][i%4];return `<rect x="${x}" y="${108-h}" width="62" height="${h}" fill="${c}" stroke="#1b2250" stroke-width="2.200"/>${rep(3,r=>rep(4,k=>108-h+8+r*13<100?`<rect x="${x+7+k*13}" y="${108-h+8+r*13}" width="8" height="7" fill="${(i+r+k)%3?'#1b2250':'#ffc72c'}"/>`:''))}${i%4==1?`<path d="M${x+31} 40V20M${x+22} 26l9-8 9 8" stroke="#1b2250" stroke-width="2.500" fill="none"/><circle cx="${x+31}" cy="17" r="3" fill="#a8306f"/>`:''}`})}</g>
+ <rect y="108" width="360" height="42" fill="#59608c"/><path d="M0 108h360" stroke="#1b2250" stroke-width="2.500"/><g class="far" id="dash">${rep(80,i=>`<rect x="${i*46}" y="133" width="24" height="4" fill="#fff"/>`)}</g>
+ <g class="van" id="van"><g transform="translate(24 78)">${VAN}</g></g></svg>`;
+
+function raceStart(){screen('var(--orange)',head('Đua subnet')+`<div class="road run">${ROAD()}</div><div class="card"><p>Trả lời đúng thì xe chạy tới. Đúng liên tiếp được nhân điểm, tối đa x5. Trả lời sai sẽ dừng đồng hồ và hiện cách tính.</p></div><div style="display:grid;gap:14px;margin-top:18px"><button class="btn main" id="a">Đua 90 giây</button><button class="btn" id="b">Luyện, không tính giờ</button></div>`);a.onclick=()=>race(true);b.onclick=()=>race(false)}
+
+function race(timed){let left=90,score=0,combo=0,good=0,total=0,pause=false,Q,last=performance.now();
+ const id=screen('var(--orange)',head('Đua subnet',timed?'':'<button class="btn" id="endBtn" style="min-height:44px">Kết thúc</button>')+`${timed?'<div class="bar"><i id="tb" style="width:100%"></i></div>':''}<div class="stat"><span id="sc"></span><span id="cb"></span></div><div class="road" id="rd">${ROAD()}</div><div class="card q"><p id="qq"></p><h3 id="qb"></h3></div><div class="ans" id="an"></div>`);
+ if(!timed)endBtn.onclick=fin;
+ const hud=()=>{sc.textContent=score+' điểm';cb.textContent=combo>1?`Liên tiếp ${combo}, x${Math.min(5,1+Math.floor(combo/2))}`:timed?Math.ceil(left)+' giây':''};
+ function next(){Q=makeQ(good);pause=false;qq.textContent=Q.q;qb.textContent=Q.big;an.innerHTML='';for(const o of Q.o){const b=document.createElement('button');b.className='btn';b.textContent=o;b.onclick=()=>ans(b,o);an.append(b)}hud()}
+ function ans(b,o){if(pause)return;pause=true;total++;
+  if(o===Q.ok){b.classList.add('yes');good++;combo++;score+=10*Math.min(5,1+Math.floor(combo/2));rd.classList.add('run');far.style.transform=`translateX(${-(good*55)%2200}px)`;dash.style.transform=`translateX(${-(good*110)%3200}px)`;van.style.transform=`translateX(${Math.min(200,combo*28)}px)`;hud();setTimeout(()=>run===id&&next(),420);setTimeout(()=>run===id&&rd.classList.remove('run'),1000)}
+  else{combo=0;van.style.transform='';b.classList.add('no','shake');[...an.children].find(x=>x.textContent===Q.ok).classList.add('yes');hud();
+   const s=sheet(`<h2>Đáp án: ${Q.ok}</h2><p>${Q.why}</p><button class="btn main">Đi tiếp</button>`);s.querySelector('button').onclick=()=>{s.remove();next()}}}
+ function fin(){pause=true;const rec=timed&&score>save.race;if(rec){save.race=score;store()}
+  const s=sheet(`<h2>${rec?'Kỷ lục mới: ':''}${score} điểm</h2><p>Đúng ${good} trên ${total} câu.</p><div class="row"><button class="btn" id="h">Về trạm</button><button class="btn main" id="r">Chơi lại</button></div>`);s.querySelector('#h').onclick=home;s.querySelector('#r').onclick=()=>race(timed)}
+ next();
+ if(timed)(function tick(t=performance.now()){if(run!==id)return;const dt=Math.min(1,(t-last)/1000);last=t;if(!pause){left-=dt;tb.style.width=Math.max(0,left/90*100)+'%';if(combo<2)hud();if(left<=0)return fin()}requestAnimationFrame(tick)})()}
+
+/* ---------- Bạn là router ---------- */
+const PC=['#ffc72c','#3fcbc4','#ff8a4a','#b9aeff'],PREF={Direct:0,Static:5,OSPF:10,BGP:170};
+const inNet=(a,r)=>((a&mask(r.p))>>>0)===r.n;
+function best(tab,a){return tab.filter(r=>inNet(a,r)).sort((x,y)=>y.p-x.p||PREF[x.pr]-PREF[y.pr]||x.m-y.m)[0]||null}
+const STAGE=['Mỗi mạng một dòng','Prefix dài nhất thắng','Có default route','Cùng prefix: so preference','Cùng giao thức: so metric'];
+function makeTable(st){const b1=(10*2**24+R(250)*65536)>>>0,b2=((172*256+16+R(16))*65536)>>>0,b3=((192*256+168)*65536+R(250)*256)>>>0;
+ const po=shuf([0,1,2,3]),row=(n,p,pr,m,o)=>({n:(n&mask(p))>>>0,p,pr,m,o}),met=()=>10+R(9)*10,sub=1+R(250);
+ let t=[row(b1,16,'OSPF',met(),po[0]),row(b2,16,'OSPF',met(),po[1]),row(b3,24,'Direct',0,po[2])];
+ if(st===0)t.push(row(b1+65536*2,16,'OSPF',met(),po[3]));
+ if(st>=1){t.push(row(b1+sub*256,24,'OSPF',met(),po[3]));if(st<3)t.push(row(b1+sub*256+128,25,'OSPF',met(),po[1]))}
+ if(st>=2)t.push(row(0,0,'Static',0,po[2]));
+ if(st>=3)t.push(row(b2,16,'BGP',0,po[3]));
+ if(st>=4){const m=t[0].m;t.push(row(b1,16,'OSPF',m+10+R(5)*10,po[2]))}
+ return shuf(t)}
+function makePkt(tab){if(!tab.some(r=>r.p===0)&&R(6)===0)return((203*256+R(200))*65536+R(65536))>>>0;const r=pick(tab.filter(r=>r.p));return(r.n+1+R(2**(32-r.p)-2))>>>0}
+function whyRoute(tab,a){const c=tab.filter(r=>inNet(a,r)),b=best(tab,a);if(!b)return`Không dòng nào khớp ${ip(a)} và cũng không có default route, nên phải hủy gói.`;
+ const same=c.filter(r=>r.p===b.p);let s=`${ip(a)} khớp ${c.map(r=>ip(r.n)+'/'+r.p).filter((x,i,l)=>l.indexOf(x)===i).join(', ')}. `;
+ if(b.p===0)return`${ip(a)} chỉ khớp default route 0.0.0.0/0, nên đi theo dòng đó ra ge-0/0/${b.o}.`;
+ if(c.some(r=>r.p<b.p))s+=`Chọn prefix dài nhất: /${b.p}. `;
+ if(same.length>1){const o=same.find(r=>r!==b);s+=PREF[o.pr]!==PREF[b.pr]?`Hai dòng cùng prefix thì preference nhỏ hơn thắng: ${b.pr} ${PREF[b.pr]} trước ${o.pr} ${PREF[o.pr]}. `:`Cùng prefix, cùng ${b.pr} thì metric nhỏ hơn thắng: ${b.m} trước ${o.m}. `}
+ return s+`Ra cổng ge-0/0/${b.o}.`}
+
+const X=[48,136,224,312];
+const SCENE=`<svg viewBox="0 0 360 172">${X.map((x,i)=>`<path d="M${150+i*20} 112C${150+i*20} 150 ${x} 130 ${x} 172" fill="none" stroke="#1b2250" stroke-width="9"/><path d="M${150+i*20} 112C${150+i*20} 150 ${x} 130 ${x} 172" fill="none" stroke="${PC[i]}" stroke-width="5"/>`).join('')}<g transform="translate(105 22) scale(1.500)">${ART.router()}</g><g id="rp"></g></svg>`;
+function routeStart(){screen('var(--erika)',head('Bạn là router')+`<div class="scene">${SCENE}</div><div class="card"><p>Gói tin tới, bạn so địa chỉ đích với bảng định tuyến rồi chọn cổng ra. Luật chọn, theo thứ tự:</p><p style="margin-top:8px"><b>Prefix dài nhất</b>, rồi <b>preference nhỏ nhất</b>, rồi <b>metric nhỏ nhất</b>.</p><p style="margin-top:8px">Không dòng nào khớp thì hủy gói. Sai 3 lần là hết ván.</p></div><button class="btn main" id="a" style="margin-top:18px">Bật nguồn</button>`,true);a.onclick=route}
+function route(){let lives=3,score=0,n=0,tab,dst,left,max,pause=true,last=performance.now();
+ const id=screen('var(--erika)',head('Bạn là router','<div class="stars" id="hs"></div>')+`<div class="bar"><i id="tb" style="background:var(--yellow)"></i></div><div class="stat" style="margin-bottom:0"><span id="sc"></span><span id="sg"></span></div><div class="scene">${SCENE}</div><table><thead><tr><th>Mạng đích</th><th>Giao thức</th><th>Metric</th><th>Cổng</th></tr></thead><tbody id="tbd"></tbody></table><div class="ports">${[0,1,2,3].map(i=>`<button class="btn" data-o="${i}" style="background:${PC[i]};color:var(--ink)">ge-<br>0/0/${i}</button>`).join('')}</div><button class="btn drop" data-o="-1" style="color:var(--ink)">Hủy gói, không có đường</button>`,true);
+ const hud=()=>{hs.innerHTML=[1,2,3].map(k=>HEART(k<=lives)).join('');sc.textContent=score+' gói'};
+ function next(){const st=Math.min(4,Math.floor(n/5));if(n%5===0){tab=makeTable(st);sg.textContent=STAGE[st]}n++;
+  tbd.innerHTML=tab.map(r=>`<tr><td>${ip(r.n)}/${r.p}</td><td>${r.pr}/${PREF[r.pr]}</td><td>${r.m}</td><td><i class="dot" style="background:${PC[r.o]}"></i>0/0/${r.o}</td></tr>`).join('');
+  dst=makePkt(tab);max=left=Math.max(7,(n<=5?16:18)-Math.floor(n/5)*1.500);pause=false;hud();draw(180,20)}
+ function draw(x,y,c,m=1){rp.innerHTML=`<g transform="translate(${x} ${y})"><g transform="translate(-76 0)">${PACKET(c,m)}</g><rect x="-56" y="-15" width="146" height="30" rx="8" fill="#fff" stroke="#1b2250" stroke-width="2.300"/><text x="17" y="6" font-size="17" fill="#1b2250">${ip(dst)}</text></g>`}
+ function go(o){if(pause)return;pause=true;const b=best(tab,dst),want=b?b.o:-1;
+  if(o===want){score++;hud();if(o<0){rp.innerHTML='';return setTimeout(()=>run===id&&next(),300)}
+   const t0=performance.now();(function f(t){if(run!==id)return;const k=calm?1:Math.max(0,Math.min(1,(t-t0)/380));rp.innerHTML=`<g transform="translate(${180+(X[o]-180)*k} ${30+130*k})">${PACKET(PC[o])}</g>`;k<1?requestAnimationFrame(f):next()})(t0)}
+  else{lives--;hud();draw(180,20,'#ff9d8c',0);const i=tab.indexOf(b);if(i>=0)tbd.children[i].className='hit';
+   const s=sheet(`<h2>${o===null?'Hết giờ, gói bị rớt':'Sai cổng rồi'}</h2><p>${whyRoute(tab,dst)}</p><button class="btn main">${lives?'Gói tiếp theo':'Xem kết quả'}</button>`);s.querySelector('button').onclick=()=>{s.remove();lives?next():fin()}}}
+ function fin(){const rec=score>save.route;if(rec){save.route=score;store()}const s=sheet(`<h2>${rec?'Kỷ lục mới: ':''}${score} gói đúng cổng</h2><p>Bạn tới chặng "${sg.textContent}".</p><div class="row"><button class="btn" id="h">Về trạm</button><button class="btn main" id="r">Chơi lại</button></div>`);s.querySelector('#h').onclick=home;s.querySelector('#r').onclick=route}
+ app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>go(+b.dataset.o));next();
+ (function tick(t=performance.now()){if(run!==id)return;const dt=Math.min(1,(t-last)/1000);last=t;if(!pause){left-=dt;tb.style.width=Math.max(0,left/max*100)+'%';if(left<=0)go(null)}requestAnimationFrame(tick)})()}
+
+</script><script src="games2.js"></script><script>
+const HOMEGUEST=guest();home();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline=true;const o=document.querySelector('.off');if(o)o.textContent='Đã lưu vào máy, chơi được khi không có mạng'}).catch(()=>{});
+</script></body></html>
